@@ -1,0 +1,12 @@
+{
+  "name": "manthan",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.cpSync('src','dist/src',{recursive:true});fs.cpSync('public','dist/public',{recursive:true});console.log('Built static assets into dist/')\"",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.0"
+  }
+}
