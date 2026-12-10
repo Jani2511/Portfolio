@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg-glow" cx="64%" cy="36%" r="72%">
+      <stop offset="0%" stop-color="#260405"/>
+      <stop offset="55%" stop-color="#0b0203"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </radialGradient>
+    <linearGradient id="j-crimson" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff2a2b"/>
+      <stop offset="45%" stop-color="#de1b1c"/>
+      <stop offset="100%" stop-color="#a80f10"/>
+    </linearGradient>
+    <linearGradient id="m-paper" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dcdcdc"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Rounded Tile -->
+  <rect x="8" y="8" width="496" height="496" rx="108" fill="url(#bg-glow)"/>
+
+  <!-- Crisp Inner Crimson Frame (fully inside tile, no alpha halo) -->
+  <rect x="14" y="14" width="484" height="484" rx="102" fill="none" stroke="#8a1011" stroke-width="6"/>
+
+  <!-- Subtle Inner Hairline -->
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#222222" stroke-width="2"/>
+
+  <!-- Crimson Top Accent Bar -->
+  <rect x="78" y="84" width="356" height="6" rx="3" fill="#de1b1c"/>
+
+  <!-- Letter M (Paper White) -->
+  <polygon fill="url(#m-paper)" points="
+    78,394
+    78,116
+    132,116
+    176,246
+    220,116
+    274,116
+    274,394
+    224,394
+    224,218
+    188,324
+    164,324
+    128,218
+    128,394
+  "/>
+
+  <!-- Letter J (Signature Crimson) -->
+  <polygon fill="url(#j-crimson)" points="
+    380,116
+    434,116
+    434,346
+    386,394
+    334,394
+    294,354
+    294,290
+    346,290
+    346,332
+    354,340
+    372,340
+    380,332
+  "/>
+</svg>
