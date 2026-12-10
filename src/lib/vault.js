@@ -165,7 +165,7 @@ export async function initVault() {
     }
   });
 
-  // Pan / Dragging
+  // Pan / Dragging (mouse)
   lightboxStage?.addEventListener('mousedown', (e) => {
     if (e.target.closest('.lb-tool') || e.target.closest('.lightbox__topbar')) return;
     isDragging = true;
@@ -185,6 +185,61 @@ export async function initVault() {
     if (isDragging) {
       isDragging = false;
       lightboxStage?.classList.remove('is-panning');
+    }
+  });
+
+  // Touch Pan, Pinch-to-Zoom & Double-Tap (mobile)
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let touchDragging = false;
+  let lastTapAt = 0;
+  const touchDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+  lightboxStage?.addEventListener('touchstart', (e) => {
+    if (e.target.closest('.lb-tool') || e.target.closest('.lightbox__topbar')) return;
+    if (e.touches.length === 2) {
+      touchDragging = false;
+      pinchStartDist = touchDist(e.touches) || 1;
+      pinchStartScale = scale;
+      return;
+    }
+    if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapAt < 280) {
+        e.preventDefault();
+        if (scale > 1.2) resetZoom();
+        else setZoom(2.5);
+        lastTapAt = 0;
+        return;
+      }
+      lastTapAt = now;
+      touchDragging = true;
+      startX = e.touches[0].clientX - panX;
+      startY = e.touches[0].clientY - panY;
+      lightboxStage.classList.add('is-panning');
+    }
+  }, { passive: false });
+
+  lightboxStage?.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 0) {
+      e.preventDefault();
+      const factor = touchDist(e.touches) / pinchStartDist;
+      setZoom(pinchStartScale * factor);
+      return;
+    }
+    if (e.touches.length === 1 && touchDragging) {
+      e.preventDefault();
+      panX = e.touches[0].clientX - startX;
+      panY = e.touches[0].clientY - startY;
+      updateTransform();
+    }
+  }, { passive: false });
+
+  lightboxStage?.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinchStartDist = 0;
+    if (e.touches.length === 0) {
+      touchDragging = false;
+      lightboxStage.classList.remove('is-panning');
     }
   });
 

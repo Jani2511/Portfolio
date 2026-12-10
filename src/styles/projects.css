@@ -180,14 +180,83 @@
 }
 
 /* --------------------------------------------------------------------------
-   Portrait: recomposition (layout4.PORTRAIT places the survivors); the rest
-   of the deck sits this orientation out. Captions tighten into two rows.
+   Portrait: show all 12 projects in a clean 2-column mobile grid over the
+   WebGL backdrop instead of hiding cards off-screen. Desktop stays untouched.
    -------------------------------------------------------------------------- */
 
-.gallery.is-portrait .g-label--ideas { top: clamp(64px, 9vh, 110px); }
-.gallery.is-portrait .g-label--real,
-.gallery.is-portrait .g-label--tomorrow { bottom: clamp(14px, 3vh, 30px); }
-.gallery.is-portrait .g-label--num { display: none; }
+.gallery.is-portrait {
+  height: auto;
+  min-height: 100svh;
+}
+.gallery.is-portrait .gallery__pin {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  padding: 68px 14px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #000;
+}
+.gallery.is-portrait #galleryStage {
+  height: 100svh;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+}
+.gallery.is-portrait .gallery__world {
+  position: relative;
+  inset: auto;
+  perspective: none;
+  z-index: 4;
+}
+.gallery.is-portrait .gallery__deck {
+  position: relative;
+  inset: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  transform: none !important;
+  transform-style: flat;
+}
+.gallery.is-portrait .g-card {
+  position: static;
+  width: 100%;
+  opacity: 1;
+  transform: none !important;
+  filter: none !important;
+}
+.gallery.is-portrait .g-card__in {
+  animation: none;
+}
+.gallery.is-portrait .gallery__person {
+  display: none;
+}
+.gallery.is-portrait .g-label {
+  position: static;
+  transform: none;
+  opacity: 1;
+  line-height: 1.55;
+  letter-spacing: 0.28em;
+}
+.gallery.is-portrait .g-label--projects {
+  order: -3;
+  font-size: 13px;
+}
+.gallery.is-portrait .g-label--ideas {
+  order: -2;
+  font-size: 10px;
+}
+.gallery.is-portrait .g-label--scroll,
+.gallery.is-portrait .g-label--num {
+  display: none;
+}
+.gallery.is-portrait .g-label--real {
+  order: 2;
+  margin-top: 6px;
+}
+.gallery.is-portrait .g-label--tomorrow {
+  order: 3;
+}
 
 /* --------------------------------------------------------------------------
    Fallbacks

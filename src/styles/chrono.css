@@ -335,6 +335,15 @@
   .chrono { height: 200svh; }
   .chrono__rail { display: none; }
   .chrono__note--bl { display: none; }
+  .chrono__hint {
+    font-size: 8px;
+    letter-spacing: .24em;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .chrono__hint i { margin-inline: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

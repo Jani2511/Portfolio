@@ -146,6 +146,23 @@ export async function initChrono() {
     el.addEventListener('focus', () => setTarget(i));
   });
 
+  // mobile swipe: swipe left/right on portrait stage to step between years
+  let swipeX = 0;
+  let swipeY = 0;
+  section.addEventListener('touchstart', (e) => {
+    if (!chrono.layout?.portrait || e.touches.length !== 1) return;
+    swipeX = e.touches[0].clientX;
+    swipeY = e.touches[0].clientY;
+  }, { passive: true });
+  section.addEventListener('touchend', (e) => {
+    if (!chrono.layout?.portrait || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - swipeX;
+    const dy = e.changedTouches[0].clientY - swipeY;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setTarget(Math.round(chrono.targetU) + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
   // ---- frame -------------------------------------------------------------
   let lastActive = -1;
   const frame = (now) => {

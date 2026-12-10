@@ -13,7 +13,7 @@
 
 import { createGL } from '../gl/renderer.js';
 import { Gallery } from './gallery.js';
-import { CARDS, PERSON, PORTRAIT, fitCover } from './layout4.js';
+import { CARDS, PERSON, fitCover } from './layout4.js';
 import { sample4, cardIn, popEase, T4 } from './timeline4.js';
 
 const damp = (v, to, k, dt) => v + (to - v) * (1 - Math.exp(-k * dt));
@@ -76,13 +76,13 @@ export async function initGallery() {
       const c = CARDS[i];
       const el = cards[i];
       if (portrait) {
-        const p = PORTRAIT.get(i);
-        if (!p) { el.style.display = 'none'; continue; }
         el.style.display = '';
-        const cw = p.w * w;
-        el.style.width = `${cw}px`;
-        el.style.left = `${p.cx * w - cw / 2}px`;
-        el.style.top = `${p.cy * h - (cw * c.box[3] / c.box[2]) / 2}px`;
+        el.style.width = '';
+        el.style.left = '';
+        el.style.top = '';
+        el.style.transform = '';
+        el.style.opacity = '';
+        el.style.filter = '';
       } else {
         el.style.display = '';
         el.style.width = `${c.box[2] * f.s}px`;
@@ -90,6 +90,7 @@ export async function initGallery() {
         el.style.top = `${c.box[1] * f.s + f.oy}px`;
       }
     }
+    if (portrait) deck.style.transform = '';
 
     // the red 01 belongs to the composition, not the viewport corners: it
     // rides just over the hero screen's top-left, where the reference puts it
@@ -124,8 +125,9 @@ export async function initGallery() {
   section.addEventListener('pointerleave', () => { ptr.inside = false; });
 
   // hover: the deck learns something is hot so siblings can ease back
+  const coarseMQ = matchMedia('(pointer: coarse)');
   deck.addEventListener('pointerover', (e) => {
-    if (e.target.closest('.g-card')) deck.classList.add('is-hot');
+    if (!coarseMQ.matches && e.target.closest('.g-card')) deck.classList.add('is-hot');
   });
   deck.addEventListener('pointerout', (e) => {
     if (!e.relatedTarget || !e.relatedTarget.closest('.g-card')) {
@@ -157,33 +159,34 @@ export async function initGallery() {
 
     // the deck yaws with the pointer - the "looking around the room" degree
     const live = s.live ? 1 : 0;
-    deck.style.transform =
-      `rotateY(${(ptr.x * 2.1 * live).toFixed(3)}deg) `
-      + `rotateX(${(-ptr.y * 1.4 * live).toFixed(3)}deg) `
-      + `scale(${(1 + sp * 0.045).toFixed(4)})`;
+    if (!portrait) {
+      deck.style.transform =
+        `rotateY(${(ptr.x * 2.1 * live).toFixed(3)}deg) `
+        + `rotateX(${(-ptr.y * 1.4 * live).toFixed(3)}deg) `
+        + `scale(${(1 + sp * 0.045).toFixed(4)})`;
 
-    for (let i = 0; i < cards.length; i++) {
-      if (portrait && !PORTRAIT.get(i)) continue;
-      const el = cards[i];
-      const d = CARDS[i].depth;
-      const e = popEase(cardIn(s.deck, rank[i], cards.length));
-      const rise = (1 - e) * (0.42 * window.innerHeight);
-      const str = (6 + (1 - d) * 26) * live;
-      const tx = ptr.x * str;
-      const ty = ptr.y * str * 0.55;
-      el.style.transform =
-        `translate3d(${tx.toFixed(2)}px, ${(ty + rise).toFixed(2)}px, 0) `
-        + `rotateX(${((1 - e) * -24).toFixed(2)}deg) `
-        + `rotateZ(${((1 - e) * (i % 2 ? 3.5 : -3.5)).toFixed(2)}deg) `
-        + `scale(${(0.84 + e * 0.16).toFixed(4)})`;
-      const op = Math.min(1, Math.max(0, e * 2.4));
-      el.style.opacity = op.toFixed(3);
-      // blur -> sharp is part of the pop; cleared once settled so hover and
-      // floating never pay for a live filter
-      if (e < 0.995) {
-        el.style.filter = `blur(${((1 - Math.min(1, e)) * 7).toFixed(2)}px)`;
-      } else if (el.style.filter) {
-        el.style.filter = '';
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i];
+        const d = CARDS[i].depth;
+        const e = popEase(cardIn(s.deck, rank[i], cards.length));
+        const rise = (1 - e) * (0.42 * window.innerHeight);
+        const str = (6 + (1 - d) * 26) * live;
+        const tx = ptr.x * str;
+        const ty = ptr.y * str * 0.55;
+        el.style.transform =
+          `translate3d(${tx.toFixed(2)}px, ${(ty + rise).toFixed(2)}px, 0) `
+          + `rotateX(${((1 - e) * -24).toFixed(2)}deg) `
+          + `rotateZ(${((1 - e) * (i % 2 ? 3.5 : -3.5)).toFixed(2)}deg) `
+          + `scale(${(0.84 + e * 0.16).toFixed(4)})`;
+        const op = Math.min(1, Math.max(0, e * 2.4));
+        el.style.opacity = op.toFixed(3);
+        // blur -> sharp is part of the pop; cleared once settled so hover and
+        // floating never pay for a live filter
+        if (e < 0.995) {
+          el.style.filter = `blur(${((1 - Math.min(1, e)) * 7).toFixed(2)}px)`;
+        } else if (el.style.filter) {
+          el.style.filter = '';
+        }
       }
     }
 
